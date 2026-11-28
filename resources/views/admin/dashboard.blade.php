@@ -6,26 +6,22 @@
 <div class="space-y-6">
 
     <!-- Hero / Top Banner -->
-    <div class="bg-gradient-to-r from-navy-950 via-navy-900 to-navy-800 rounded-xl p-6 text-white shadow-lg border border-navy-800 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+    <div class="rounded-xl p-6 text-white shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4" style="background: linear-gradient(135deg, #07101C 0%, #0B192C 45%, #1E3E62 100%); border: 1px solid #1E3E62;">
         <div>
             <div class="flex items-center space-x-2">
                 <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
                 <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Live Network Auditing</span>
             </div>
-            <h1 class="text-2xl font-black tracking-tight mt-1">Print Volume & Cost Analytics Dashboard</h1>
+            <h1 class="text-2xl font-black tracking-tight text-white mt-1">Print Volume &amp; Cost Analytics Dashboard</h1>
             <p class="text-slate-300 text-xs mt-1">Real-time print tracking across 3–4 network printers and 300+ client workstations.</p>
         </div>
         <div class="flex items-center space-x-3">
-            <a href="{{ route('admin.export.csv') }}" class="px-3.5 py-2 rounded text-xs font-bold bg-white/10 hover:bg-white/20 text-white border border-white/20 transition flex items-center space-x-1.5 shadow">
-                <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
+            <a href="{{ route('admin.export.csv') }}" class="px-3.5 py-2 rounded text-xs font-bold text-white transition flex items-center space-x-1.5 shadow" style="background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.25);">
+                <i class="fa-solid fa-file-csv text-emerald-400"></i>
                 <span>Export Audit CSV</span>
             </a>
-            <button onclick="document.getElementById('simulateModal').classList.remove('hidden')" class="px-4 py-2 rounded text-xs font-bold btn-brand shadow flex items-center space-x-1.5">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-                </svg>
+            <button onclick="openSimulateModal()" class="px-4 py-2 rounded text-xs font-bold text-white shadow-md flex items-center space-x-1.5 transition hover:brightness-110" style="background-color: #F6821F; border-radius: 4px;">
+                <i class="fa-solid fa-bolt"></i>
                 <span>Simulate Print Job</span>
             </button>
         </div>
