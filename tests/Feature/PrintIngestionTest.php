@@ -84,7 +84,7 @@ class PrintIngestionTest extends TestCase
     public function test_export_csv_downloads_records(): void
     {
         // Create sample record
-        PrintLog::create([
+        $log1 = PrintLog::create([
             'computer_user'  => 'User_A',
             'computer_name'  => 'SOLEX-PC-USERA',
             'client_ip'      => '192.167.0.45',
@@ -101,8 +101,32 @@ class PrintIngestionTest extends TestCase
             'printed_at'     => now(),
         ]);
 
+        $log2 = PrintLog::create([
+            'computer_user'  => 'User_B',
+            'computer_name'  => 'SOLEX-PC-USERB',
+            'client_ip'      => '192.167.0.46',
+            'printer_ip'     => '192.167.0.136',
+            'printer_name'   => 'Printer-2',
+            'document_name'  => 'report.docx',
+            'file_extension' => 'docx',
+            'pages'          => 20,
+            'copies'         => 1,
+            'total_pages'    => 20,
+            'color_mode'     => 'MONO',
+            'cost_per_page'  => 0.60,
+            'total_cost'     => 12.00,
+            'printed_at'     => now(),
+        ]);
+
+        // 1. Test downloading all
         $response = $this->get('/admin/export/csv');
         $response->assertStatus(200);
         $this->assertTrue(str_contains($response->headers->get('content-disposition'), 'Solex_Print_Audit_'));
+
+        // 2. Test downloading only selected IDs (checkbox selection)
+        $selectedResponse = $this->post('/admin/export/csv', [
+            'selected_ids' => [$log1->id]
+        ]);
+        $selectedResponse->assertStatus(200);
     }
 }

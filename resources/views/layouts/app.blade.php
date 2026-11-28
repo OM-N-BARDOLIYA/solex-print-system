@@ -134,29 +134,13 @@
                     </a>
                 </nav>
 
-                <!-- Right Side Actions -->
+                <!-- Right Side User Profile -->
                 <div class="flex items-center space-x-3">
-                    <!-- Simulate Print Modal Trigger -->
-                    <button type="button" onclick="openSimulateModal()" 
-                            class="btn-brand px-3 py-1.5 text-xs font-semibold inline-flex items-center gap-1.5 shadow">
-                        <i class="fa-solid fa-bolt"></i>
-                        <span>Simulate Print</span>
-                    </button>
-
-                    <!-- Export CSV Quick -->
-                    <a href="{{ route('admin.export.csv') }}" 
-                       class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 rounded" 
-                       style="border-radius: 4px;"
-                       title="Download full CSV audit trail">
-                        <i class="fa-solid fa-download text-slate-400"></i>
-                        <span>Export CSV</span>
-                    </a>
-
-                    <!-- User Profile / Initials -->
-                    <div class="flex items-center pl-2 border-l border-slate-700">
+                    <div class="flex items-center space-x-2.5">
                         <div class="w-8 h-8 rounded-full bg-slate-800 border border-slate-600 flex items-center justify-center text-xs font-bold text-slate-200">
                             OB
                         </div>
+                        <span class="text-xs font-semibold text-slate-300 hidden sm:inline">Om Bardoliya</span>
                     </div>
                 </div>
 

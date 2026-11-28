@@ -17,7 +17,7 @@ Route::get('/admin/computers', [DashboardController::class, 'computers'])->name(
 
 // Cost Reports & Budgets
 Route::get('/admin/reports', [DashboardController::class, 'reports'])->name('admin.reports');
-Route::get('/admin/export/csv', [DashboardController::class, 'exportCsv'])->name('admin.export.csv');
+Route::match(['get', 'post'], '/admin/export/csv', [DashboardController::class, 'exportCsv'])->name('admin.export.csv');
 
 // Print Job Simulator (Web Testing Tool)
 Route::post('/admin/simulate', [DashboardController::class, 'simulate'])->name('admin.simulate');

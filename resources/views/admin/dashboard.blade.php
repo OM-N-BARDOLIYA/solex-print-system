@@ -15,15 +15,9 @@
             <h1 class="text-2xl font-black tracking-tight text-white mt-1">Print Volume &amp; Cost Analytics Dashboard</h1>
             <p class="text-slate-300 text-xs mt-1">Real-time print tracking across 3–4 network printers and 300+ client workstations.</p>
         </div>
-        <div class="flex items-center space-x-3">
-            <a href="{{ route('admin.export.csv') }}" class="px-3.5 py-2 rounded text-xs font-bold text-white transition flex items-center space-x-1.5 shadow" style="background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.25);">
-                <i class="fa-solid fa-file-csv text-emerald-400"></i>
-                <span>Export Audit CSV</span>
-            </a>
-            <button onclick="openSimulateModal()" class="px-4 py-2 rounded text-xs font-bold text-white shadow-md flex items-center space-x-1.5 transition hover:brightness-110" style="background-color: #F6821F; border-radius: 4px;">
-                <i class="fa-solid fa-bolt"></i>
-                <span>Simulate Print Job</span>
-            </button>
+        <div class="flex items-center space-x-2 text-xs font-semibold text-slate-300 bg-white/5 border border-white/10 px-3.5 py-2 rounded-lg">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+            <span>All 4 Network Printers Connected</span>
         </div>
     </div>
 
@@ -218,10 +212,30 @@
     <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
         <!-- Filter Header -->
         <div class="p-5 border-b border-slate-200 bg-slate-50/50">
-            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
                     <h3 class="font-bold text-base text-slate-900">Live Print Audit Trail</h3>
                     <p class="text-xs text-slate-500">Every print job captured with file name, page count, user, workstation IP, and printer IP.</p>
+                </div>
+
+                <!-- Export Actions -->
+                <div class="flex items-center space-x-2">
+                    <!-- Export Selected Button (Appears when 1+ checkboxes are checked) -->
+                    <button type="button" id="btnExportSelected" onclick="exportSelected()" 
+                            class="hidden px-3.5 py-2 text-xs font-bold text-white shadow-sm items-center gap-1.5 transition"
+                            style="background-color: #F6821F; border-radius: 4px;">
+                        <i class="fa-solid fa-file-csv"></i>
+                        <span>Download Selected (<span id="selectedCountBadge">0</span>)</span>
+                    </button>
+
+                    <!-- Export All Filtered Button -->
+                    <a href="{{ route('admin.export.csv', request()->query()) }}" 
+                       class="px-3.5 py-2 rounded text-xs font-bold bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 shadow-sm flex items-center gap-1.5 transition"
+                       style="border-radius: 4px;"
+                       title="Download full CSV report of filtered records">
+                        <i class="fa-solid fa-download text-slate-500"></i>
+                        <span>Export CSV (All)</span>
+                    </a>
                 </div>
             </div>
 
@@ -283,6 +297,11 @@
             <table class="w-full text-left text-xs">
                 <thead class="bg-slate-100 text-slate-600 uppercase tracking-wider font-bold border-b border-slate-200">
                     <tr>
+                        <th class="py-3 px-3 text-center w-10">
+                            <input type="checkbox" id="selectAllCheckbox" onchange="toggleSelectAll(this)" 
+                                   class="w-4 h-4 rounded border-slate-300 text-[#F6821F] focus:ring-[#F6821F] cursor-pointer" 
+                                   title="Select All">
+                        </th>
                         <th class="py-3 px-4">Document / File</th>
                         <th class="py-3 px-3 text-center">Pages</th>
                         <th class="py-3 px-4">Computer User</th>
@@ -295,7 +314,12 @@
                 </thead>
                 <tbody class="divide-y divide-slate-100 text-slate-700">
                     @forelse($printLogs as $log)
-                    <tr class="hover:bg-slate-50/80 transition">
+                    <tr class="hover:bg-slate-50/80 transition" id="row-{{ $log->id }}">
+                        <!-- Checkbox -->
+                        <td class="py-3.5 px-3 text-center">
+                            <input type="checkbox" class="log-checkbox w-4 h-4 rounded border-slate-300 text-[#F6821F] focus:ring-[#F6821F] cursor-pointer" 
+                                   value="{{ $log->id }}" onchange="updateSelectedCount()">
+                        </td>
                         <!-- Document Name & Ext Badge -->
                         <td class="py-3.5 px-4 font-medium">
                             <div class="flex items-center space-x-2.5">
@@ -367,7 +391,7 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="8" class="text-center py-10 text-slate-400">
+                        <td colspan="9" class="text-center py-10 text-slate-400">
                             No print records match your filters.
                         </td>
                     </tr>
@@ -386,6 +410,83 @@
 @endsection
 
 @push('scripts')
+<script>
+    function toggleSelectAll(master) {
+        const checkboxes = document.querySelectorAll('.log-checkbox');
+        checkboxes.forEach(cb => {
+            cb.checked = master.checked;
+            highlightRow(cb);
+        });
+        updateSelectedCount();
+    }
+
+    function updateSelectedCount() {
+        const selected = document.querySelectorAll('.log-checkbox:checked');
+        const count = selected.length;
+        const btn = document.getElementById('btnExportSelected');
+        const badge = document.getElementById('selectedCountBadge');
+        const master = document.getElementById('selectAllCheckbox');
+        const allCheckboxes = document.querySelectorAll('.log-checkbox');
+
+        if (badge) badge.textContent = count;
+        if (btn) {
+            if (count > 0) {
+                btn.classList.remove('hidden');
+                btn.classList.add('inline-flex');
+            } else {
+                btn.classList.add('hidden');
+                btn.classList.remove('inline-flex');
+            }
+        }
+
+        if (master && allCheckboxes.length > 0) {
+            master.checked = (selected.length === allCheckboxes.length);
+        }
+
+        allCheckboxes.forEach(cb => highlightRow(cb));
+    }
+
+    function highlightRow(checkbox) {
+        const tr = checkbox.closest('tr');
+        if (tr) {
+            if (checkbox.checked) {
+                tr.classList.add('bg-orange-50/70');
+            } else {
+                tr.classList.remove('bg-orange-50/70');
+            }
+        }
+    }
+
+    function exportSelected() {
+        const selected = Array.from(document.querySelectorAll('.log-checkbox:checked')).map(cb => cb.value);
+        if (selected.length === 0) {
+            alert('Please select at least one record to download.');
+            return;
+        }
+
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = "{{ route('admin.export.csv') }}";
+
+        const csrf = document.createElement('input');
+        csrf.type = 'hidden';
+        csrf.name = '_token';
+        csrf.value = "{{ csrf_token() }}";
+        form.appendChild(csrf);
+
+        selected.forEach(id => {
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'selected_ids[]';
+            input.value = id;
+            form.appendChild(input);
+        });
+
+        document.body.appendChild(form);
+        form.submit();
+        form.remove();
+    }
+</script>
 <script>
     document.addEventListener('DOMContentLoaded', function () {
         const ctx = document.getElementById('costTrendChart').getContext('2d');

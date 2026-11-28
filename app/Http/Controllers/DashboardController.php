@@ -222,12 +222,63 @@ class DashboardController extends Controller
     }
 
     /**
-     * Export Print Logs to CSV
+     * Export Print Logs to CSV (Supports Selected Records or Full Filtered Export)
      */
     public function exportCsv(Request $request)
     {
         $fileName = 'Solex_Print_Audit_' . date('Y_m_d_His') . '.csv';
-        $logs = PrintLog::orderBy('printed_at', 'desc')->get();
+
+        $query = PrintLog::query();
+
+        // 1. If specific records are selected via checkboxes
+        if ($request->filled('selected_ids')) {
+            $ids = is_array($request->input('selected_ids'))
+                ? $request->input('selected_ids')
+                : explode(',', $request->input('selected_ids'));
+            $ids = array_filter(array_map('intval', $ids));
+            if (!empty($ids)) {
+                $query->whereIn('id', $ids);
+            }
+        } else {
+            // 2. Otherwise apply active filters
+            if ($request->filled('printer_id')) {
+                $query->where('printer_id', $request->input('printer_id'));
+            }
+
+            if ($request->filled('extension')) {
+                $query->where('file_extension', strtolower($request->input('extension')));
+            }
+
+            if ($request->filled('search')) {
+                $s = '%' . $request->input('search') . '%';
+                $query->where(function ($q) use ($s) {
+                    $q->where('document_name', 'like', $s)
+                      ->orWhere('computer_user', 'like', $s)
+                      ->orWhere('computer_name', 'like', $s)
+                      ->orWhere('client_ip', 'like', $s)
+                      ->orWhere('printer_ip', 'like', $s);
+                });
+            }
+
+            if ($request->filled('date_range')) {
+                switch ($request->input('date_range')) {
+                    case 'today':
+                        $query->whereDate('printed_at', Carbon::today());
+                        break;
+                    case 'yesterday':
+                        $query->whereDate('printed_at', Carbon::yesterday());
+                        break;
+                    case 'week':
+                        $query->where('printed_at', '>=', Carbon::now()->subDays(7));
+                        break;
+                    case 'month':
+                        $query->where('printed_at', '>=', Carbon::now()->startOfMonth());
+                        break;
+                }
+            }
+        }
+
+        $logs = $query->orderBy('printed_at', 'desc')->get();
 
         $headers = [
             "Content-type"        => "text/csv",
