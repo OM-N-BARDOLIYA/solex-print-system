@@ -1,4 +1,4 @@
-﻿# Solex PrintGuard - Native Windows PowerShell Print Tracking Agent
+# Solex PrintGuard - Native Windows PowerShell Print Tracking Agent
 # Runs silently on any Windows 10 / 11 / Server without installing Python or 3rd party runtimes!
 
 param(
