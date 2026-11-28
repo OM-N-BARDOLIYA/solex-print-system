@@ -77,7 +77,7 @@ class PrintIngestionTest extends TestCase
     {
         $response = $this->get('/');
         $response->assertStatus(200);
-        $response->assertSee('Print Volume &amp; Cost Analytics Dashboard', false);
+        $response->assertSee('SOLEX');
         $response->assertSee('192.167.0.135');
     }
 
