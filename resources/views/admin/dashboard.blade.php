@@ -5,22 +5,6 @@
 @section('content')
 <div class="space-y-6">
 
-    <!-- Hero / Top Banner -->
-    <div class="rounded-xl p-6 text-white shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4" style="background: linear-gradient(135deg, #07101C 0%, #0B192C 45%, #1E3E62 100%); border: 1px solid #1E3E62;">
-        <div>
-            <div class="flex items-center space-x-2">
-                <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
-                <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Live Network Auditing</span>
-            </div>
-            <h1 class="text-2xl font-black tracking-tight text-white mt-1">Print Volume &amp; Cost Analytics Dashboard</h1>
-            <p class="text-slate-300 text-xs mt-1">Real-time print tracking across 3–4 network printers and 300+ client workstations.</p>
-        </div>
-        <div class="flex items-center space-x-2 text-xs font-semibold text-slate-300 bg-white/5 border border-white/10 px-3.5 py-2 rounded-lg">
-            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-            <span>All 4 Network Printers Connected</span>
-        </div>
-    </div>
-
     <!-- 4 High-Level Metric Cards -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <!-- Card 1: Today's Pages -->
