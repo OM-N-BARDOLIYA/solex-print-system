@@ -147,7 +147,7 @@
                 </div>
                 <span class="px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-600">Last 7 Days</span>
             </div>
-            <div class="h-64">
+            <div class="h-72">
                 <canvas id="costTrendChart"></canvas>
             </div>
         </div>
@@ -476,9 +476,9 @@
         const ctx = document.getElementById('costTrendChart').getContext('2d');
         
         const trendData = @json($dailyTrends);
-        const labels = trendData.map(d => d.log_date);
-        const costs = trendData.map(d => parseFloat(d.cost_sum));
-        const pages = trendData.map(d => parseInt(d.pages_sum));
+        const labels = trendData.map(d => d.label || d.log_date);
+        const costs = trendData.map(d => parseFloat(d.cost_sum) || 0);
+        const pages = trendData.map(d => parseInt(d.pages_sum) || 0);
 
         new Chart(ctx, {
             type: 'bar',
@@ -486,48 +486,113 @@
                 labels: labels,
                 datasets: [
                     {
-                        label: 'Printing Cost ({{ $currency }})',
-                        data: costs,
-                        backgroundColor: '#F6821F',
-                        borderRadius: 4,
-                        yAxisID: 'y',
-                    },
-                    {
                         label: 'Total Pages Printed',
                         data: pages,
                         type: 'line',
+                        order: 1,
                         borderColor: '#0B192C',
                         backgroundColor: '#0B192C',
-                        borderWidth: 2,
-                        tension: 0.3,
+                        borderWidth: 2.5,
+                        tension: 0.35,
+                        pointRadius: 4.5,
+                        pointHoverRadius: 6.5,
+                        pointBackgroundColor: '#0B192C',
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 2,
+                        fill: false,
                         yAxisID: 'y1',
+                    },
+                    {
+                        label: 'Printing Cost ({{ $currency }})',
+                        data: costs,
+                        order: 2,
+                        backgroundColor: 'rgba(246, 130, 31, 0.85)',
+                        hoverBackgroundColor: '#F6821F',
+                        borderRadius: 6,
+                        maxBarThickness: 38,
+                        yAxisID: 'y',
                     }
                 ]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
+                interaction: {
+                    mode: 'index',
+                    intersect: false,
+                },
                 plugins: {
                     legend: {
                         position: 'top',
                         labels: {
+                            usePointStyle: true,
+                            padding: 16,
                             font: { size: 11, family: 'Plus Jakarta Sans', weight: 'bold' }
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: '#0B192C',
+                        titleFont: { size: 12, family: 'Plus Jakarta Sans', weight: 'bold' },
+                        bodyFont: { size: 11, family: 'Plus Jakarta Sans' },
+                        padding: 10,
+                        cornerRadius: 6,
+                        callbacks: {
+                            label: function(context) {
+                                if (context.dataset.yAxisID === 'y') {
+                                    return ` Printing Cost: {{ $currency }}${Number(context.parsed.y).toFixed(2)}`;
+                                }
+                                return ` Pages Printed: ${Number(context.parsed.y).toLocaleString()} pgs`;
+                            }
                         }
                     }
                 },
                 scales: {
+                    x: {
+                        grid: { display: false },
+                        ticks: {
+                            font: { size: 11, family: 'Plus Jakarta Sans', weight: '600' },
+                            color: '#64748B'
+                        }
+                    },
                     y: {
                         type: 'linear',
                         display: true,
                         position: 'left',
-                        title: { display: true, text: 'Cost ({{ $currency }})', font: { size: 10 } }
+                        beginAtZero: true,
+                        grace: '15%',
+                        grid: { color: '#F1F5F9' },
+                        ticks: {
+                            font: { size: 11, family: 'Plus Jakarta Sans' },
+                            color: '#64748B',
+                            callback: function(value) {
+                                return '{{ $currency }}' + value;
+                            }
+                        },
+                        title: {
+                            display: true,
+                            text: 'Cost ({{ $currency }})',
+                            color: '#F6821F',
+                            font: { size: 11, family: 'Plus Jakarta Sans', weight: 'bold' }
+                        }
                     },
                     y1: {
                         type: 'linear',
                         display: true,
                         position: 'right',
+                        beginAtZero: true,
+                        grace: '15%',
                         grid: { drawOnChartArea: false },
-                        title: { display: true, text: 'Pages', font: { size: 10 } }
+                        ticks: {
+                            precision: 0,
+                            font: { size: 11, family: 'Plus Jakarta Sans' },
+                            color: '#64748B'
+                        },
+                        title: {
+                            display: true,
+                            text: 'Pages',
+                            color: '#0B192C',
+                            font: { size: 11, family: 'Plus Jakarta Sans', weight: 'bold' }
+                        }
                     }
                 }
             }

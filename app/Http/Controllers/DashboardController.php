@@ -80,16 +80,31 @@ class DashboardController extends Controller
 
         $printLogs = $query->paginate(15)->withQueryString();
 
-        // 4. Daily Cost Trend (Last 7 days)
-        $dailyTrends = PrintLog::select(
+        // 4. Daily Cost Trend (Continuous Last 7 Days)
+        $rawTrends = PrintLog::select(
                 DB::raw('DATE(printed_at) as log_date'),
                 DB::raw('SUM(total_pages) as pages_sum'),
                 DB::raw('SUM(total_cost) as cost_sum')
             )
-            ->where('printed_at', '>=', Carbon::now()->subDays(7))
+            ->where('printed_at', '>=', Carbon::today()->subDays(6))
             ->groupBy(DB::raw('DATE(printed_at)'))
             ->orderBy('log_date', 'asc')
-            ->get();
+            ->get()
+            ->keyBy('log_date');
+
+        $dailyTrends = collect();
+        for ($i = 6; $i >= 0; $i--) {
+            $date = Carbon::today()->subDays($i);
+            $key = $date->format('Y-m-d');
+            $row = $rawTrends->get($key);
+
+            $dailyTrends->push([
+                'log_date'  => $key,
+                'label'     => $date->format('d M'),
+                'pages_sum' => $row ? (int) $row->pages_sum : 0,
+                'cost_sum'  => $row ? round((float) $row->cost_sum, 2) : 0,
+            ]);
+        }
 
         // 5. Top 5 High-Volume Users
         $topUsers = PrintLog::select('computer_user', 'computer_name', DB::raw('SUM(total_pages) as sum_pages'), DB::raw('SUM(total_cost) as sum_cost'))
